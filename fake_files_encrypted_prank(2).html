@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Love Prank</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}
+body{font-family:Arial,sans-serif;background:#070707;color:#fff;display:flex;align-items:center;justify-content:center}
+.screen{width:min(760px,94vw);padding:38px 28px;text-align:center;border:1px solid #3a0000;border-radius:18px;background:#120707;box-shadow:0 0 70px #000}
+.warn{font-size:64px}.danger{color:#ff3030;font-weight:900}
+h1{font-size:clamp(30px,6vw,54px);margin:8px 0}.sub{color:#d6baba}
+.timer{font-size:clamp(70px,16vw,140px);font-weight:900;color:#ff3333}
+.bar{height:14px;background:#321111;border-radius:20px;overflow:hidden}.fill{height:100%;width:100%;background:#e31b23;transition:width 1s linear}
+.log{height:95px;overflow:hidden;text-align:left;background:#090909;border-radius:10px;margin:22px 0;padding:12px;color:#ff8c8c;font:12px Consolas,monospace}
+.final{display:none}.heart{font-size:90px;animation:beat 1s infinite}@keyframes beat{50%{transform:scale(1.15)}}
+button{border:0;border-radius:12px;padding:14px 22px;font-size:16px;font-weight:bold;cursor:pointer;margin:8px}
+.love{background:#ff4d6d;color:white}.wa{background:#25d366;color:white;display:none}
+#location{margin:15px 0;color:#b8ffcb}.small{font-size:12px;color:#777;margin-top:22px}
+</style>
+</head>
+<body>
+<div class="screen" id="warning">
+  <div class="warn">⚠️</div>
+  <div class="danger">CRITICAL SECURITY ALERT</div>
+  <h1>FILES ENCRYPTED</h1>
+  <div class="sub">System protection countdown initiated...</div>
+  <div class="timer" id="timer">5</div>
+  <div class="bar"><div class="fill" id="fill"></div></div>
+  <div class="log" id="log">
+    &gt; Security scan initialized...<br>
+    &gt; WARNING: suspicious activity detected...
+  </div>
+  <div class="small">VISUAL PRANK ONLY — no files are accessed, encrypted, deleted, or changed.</div>
+</div>
+
+<div class="screen final" id="final">
+  <div class="heart">❤️</div>
+  <h1>I LOVE YOU! 😂</h1>
+  <p>GOT YOU! Want to send a photo back?</p>
+
+  <button class="love" id="loveBtn">📷 Send Love</button>
+
+  <div id="cameraArea" style="display:none;margin-top:15px">
+    <video id="video" autoplay playsinline style="width:100%;max-width:420px;border-radius:14px;background:#000"></video>
+    <br>
+    <button class="love" id="takeBtn">📸 Take Photo</button>
+    <button id="stopBtn" style="display:none">Stop Camera</button>
+  </div>
+
+  <canvas id="canvas" style="display:none"></canvas>
+
+  <div id="previewArea" style="display:none;margin-top:15px">
+    <img id="preview" alt="Photo preview" style="width:100%;max-width:420px;border-radius:14px">
+    <br>
+    <button class="love" id="sendBtn">💬 Send Photo on WhatsApp</button>
+  </div>
+
+  <div id="msg" style="margin-top:12px;color:#ffd0d0"></div>
+  <div class="small">Camera access is requested only after you tap “Send Love”. You choose when to take and send the photo.</div>
+</div>
+
+<script>
+let seconds=5;
+const timer=document.getElementById("timer"), fill=document.getElementById("fill");
+const warning=document.getElementById("warning"), final=document.getElementById("final");
+const interval=setInterval(()=>{
+  seconds--;
+  timer.textContent=seconds;
+  fill.style.width=(seconds/5*100)+"%";
+  if(seconds<=0){
+    clearInterval(interval);
+    warning.style.display="none";
+    final.style.display="block";
+  }
+},1000);
+
+const loveBtn=document.getElementById("loveBtn");
+const cameraArea=document.getElementById("cameraArea");
+const video=document.getElementById("video");
+const takeBtn=document.getElementById("takeBtn");
+const stopBtn=document.getElementById("stopBtn");
+const canvas=document.getElementById("canvas");
+const previewArea=document.getElementById("previewArea");
+const preview=document.getElementById("preview");
+const sendBtn=document.getElementById("sendBtn");
+const msg=document.getElementById("msg");
+let stream=null;
+
+loveBtn.onclick=async()=>{
+  msg.textContent="";
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    msg.textContent="Camera access is not available in this browser.";
+    return;
+  }
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false});
+    video.srcObject=stream;
+    cameraArea.style.display="block";
+    stopBtn.style.display="inline-block";
+    loveBtn.style.display="none";
+  }catch(e){
+    msg.textContent="Camera permission was not granted. No photo was taken.";
+  }
+};
+
+takeBtn.onclick=()=>{
+  if(!stream) return;
+  canvas.width=video.videoWidth;
+  canvas.height=video.videoHeight;
+  canvas.getContext("2d").drawImage(video,0,0,canvas.width,canvas.height);
+  preview.src=canvas.toDataURL("image/jpeg",0.9);
+  previewArea.style.display="block";
+  msg.textContent="Photo captured. Review it before sharing.";
+};
+
+stopBtn.onclick=()=>{
+  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
+  cameraArea.style.display="none";
+  loveBtn.style.display="inline-block";
+};
+
+sendBtn.onclick=()=>{
+  const text="❤️ I sent you a love photo! 😂 GOT YOU!";
+  const wa="https://wa.me/?text="+encodeURIComponent(text);
+  window.open(wa,"_blank","noopener");
+};
+</script>
+</body>
+</html>
